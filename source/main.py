@@ -104,7 +104,7 @@ def _on_startup(host, pygame, screen):
     _log.info("inventory-icons: %d surface(s) active", len(_installed))
 
 
-def _on_shutdown(**_kwargs):
+def _on_shutdown(*_args, **_kwargs):
     while _installed:
         cls, name, original = _installed.pop()
         setattr(cls, name, original)

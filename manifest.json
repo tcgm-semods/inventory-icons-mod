@@ -3,7 +3,7 @@
   "format": "star-empire-mod",
   "mod_id": "inventory-icons",
   "name": "Inventory Icons",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "author": "wkthedev",
   "description": "Item-type icons tinted to rarity in Ship Inventory, hangar windows, station Storage, the trade window, the Global Market, chat item links, and in place of the hotbar's name abbreviations. Adds a sort chip in each inventory's title bar (type, rarity, name, quantity; pinned stacks stay on top). Equipped items keep a green dot; empty slots show a dimmed slot icon.",
   "loader_api": 2,
