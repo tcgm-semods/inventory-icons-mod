@@ -169,6 +169,19 @@ class ChatTests(Base):
         # the icon's pixels are inside the span, left of the name
         self.assertTrue(any(picture.get_at((x, 7)).a for x in range(x0, x0 + 12)))
 
+    def test_game_0_5_921_passes_carried_and_wants_four_field_spans(self):
+        host, wrapped = self.make()
+        runs = [("Mag Cannon", self.LINK), (" now", None)]
+        _, _, _, spans = wrapped(host, runs, (1, 2, 3), self.font, False)
+        (x0, x1, link, carried), = spans
+        self.assertFalse(carried)
+        self.assertGreater(x1 - x0, self.font.size("Mag Cannon")[0])
+        # a continuation row draws no second icon and flags the span carried
+        _, _, _, spans = wrapped(host, runs, (1, 2, 3), self.font, True)
+        (x0, x1, link, carried), = spans
+        self.assertTrue(carried)
+        self.assertEqual((x0, x1), (0, self.font.size("Mag Cannon")[0]))
+
     def test_lines_without_links_have_no_spans(self):
         host, wrapped = self.make()
         _, _, picture, spans = wrapped(host, [("hello", None)], (1, 2, 3), self.font)

@@ -27,28 +27,35 @@ def link_item(link) -> dict:
 def make_link_line_wrapper(original, library, pygame, mark_static=None):
     failed = [False]
 
-    def wrapper(self, runs, colour, font):
+    # Game 0.5.921+ passes ``carried`` (the row's first run is the rest of a
+    # link cut by the row break above) and wants spans ``(x0, x1, link,
+    # carried)``. Older games pass neither and want 3-field spans.
+    def wrapper(self, runs, colour, font, *extra, **kwargs):
         if failed[0]:
-            return original(self, runs, colour, font)
+            return original(self, runs, colour, font, *extra, **kwargs)
         try:
-            return _build(self, runs, colour, font)
+            carried = extra[0] if extra else kwargs.get("carried")
+            return _build(self, runs, colour, font, carried)
         except Exception:
             failed[0] = True
             _log.exception("inventory-icons: chat links failed; showing the"
                            " game's own")
-            return original(self, runs, colour, font)
+            return original(self, runs, colour, font, *extra, **kwargs)
 
-    def _build(self, runs, colour, font):
+    def _build(self, runs, colour, font, carried=None):
         text = "".join(run_text for run_text, _ in runs)
         height = max(1, font.size("Ag")[1])
         size = max(8, min(height - 1, 16))
         cell = size + 3
         pieces, x, spans = [], 0, []
-        for run_text, link in runs:
+        for index, (run_text, link) in enumerate(runs):
+            continued = bool(carried and index == 0)
             ink = self._chat_link_colour(link) if link else colour
             glyphs = font.render(run_text, True, ink)
             if link:
-                icon = library.icon(
+                # The rest of a link cut by a row break has its icon on the
+                # row above.
+                icon = None if continued else library.icon(
                     classify.classify_item(link_item(link)), size, ink)
                 start = x
                 if icon is not None:
@@ -56,7 +63,8 @@ def make_link_line_wrapper(original, library, pygame, mark_static=None):
                     x += cell
                 pieces.append((glyphs, (x, 0)))
                 x += glyphs.get_width()
-                spans.append((start, x, link))
+                spans.append((start, x, link) if carried is None
+                             else (start, x, link, continued))
             else:
                 pieces.append((glyphs, (x, 0)))
                 x += glyphs.get_width()
